@@ -312,7 +312,26 @@ function initMotionStrips() {
         const p = v.play();
         if (p && p.catch) p.catch(() => {});
       };
-      playOverlay.addEventListener('click', () => { v.paused ? start() : v.pause(); });
+      /* Lecture automatique : la vidéo démarre (muette) dès qu'elle est bien visible à l'écran,
+         en scroll vertical comme en défilement horizontal du bandeau, et se met en pause quand
+         elle sort. Si le visiteur la met en pause lui-même, on respecte son choix jusqu'à ce
+         qu'elle sorte puis revienne à l'écran. */
+      let userPaused = false;
+      let inView = false;
+      playOverlay.addEventListener('click', () => {
+        if (v.paused) { userPaused = false; start(); }
+        else { userPaused = true; v.pause(); }
+      });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            inView = en.isIntersecting && en.intersectionRatio >= 0.4;
+            if (inView && !userPaused && v.paused) start();
+            else if (!en.isIntersecting) { userPaused = false; if (!v.paused) v.pause(); }
+            else if (!inView && !v.paused) v.pause();
+          });
+        }, { threshold: [0, 0.4, 0.7] }).observe(v);
+      }
       const ICON_PLAY = '<path d="M7 4.5L20 12L7 19.5V4.5Z" fill="#fff"/>';
       const ICON_PAUSE = '<path d="M6 4H10V20H6ZM14 4H18V20H14Z" fill="#fff"/>';
       const icon = playOverlay.querySelector('svg');

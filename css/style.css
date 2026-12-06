@@ -405,6 +405,7 @@ h1, h2, h3 { font-family:var(--font-display); margin:0; letter-spacing:-0.02em; 
 .video-play-overlay:hover .video-play-btn { background:rgba(0,0,0,.72); transform:scale(1.08); }
 /* En lecture : le bouton disparaît ; au survol il devient « pause » */
 .video-card.is-playing .video-play-overlay { opacity:0; }
-.video-card.is-playing:hover .video-play-overlay { opacity:1; }
+@media (hover:hover) and (pointer:fine) { .video-card.is-playing:hover .video-play-overlay { opacity:1; } }
+.video-card.no-hover.is-playing .video-play-overlay { opacity:0; }
 .video-card.is-loading .video-play-btn { animation:vpulse 1s ease-in-out infinite; }
 @keyframes vpulse { 50% { opacity:.55; } }
